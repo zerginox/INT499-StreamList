@@ -1,38 +1,24 @@
-# StreamList
+# StreamList · Week 3, Assignment 1
 
-StreamList is EZTechMovie’s React watchlist. Add movies and series, edit a title, mark it watched, and delete or restore an entry. The Week 2 assignment uses the `week-2-user-events` branch.
+StreamList combines a persistent watchlist with a TMDB movie search at `#/movies`.
 
-## Run locally
+## Run on Windows
 
-Open the folder containing `package.json` in Visual Studio Code. Use Node.js 22.12 or later on the 22.x line, or Node.js 24 LTS.
+1. Download this branch with **Code → Download ZIP** and extract it. In VS Code open the folder containing `package.json`.
+2. With Node.js 24 LTS installed, open **Terminal → New Terminal** and run `npm ci`.
+3. Create `.env.local` beside `package.json` (use `.env.example` as the template). Set `TMDB_READ_TOKEN` to your **API Read Access Token** from [TMDB API settings](https://www.themoviedb.org/settings/api). Save the file.
+4. Run `npm run dev` and open the address Vite prints. Use the same address on later visits to access the same browser storage.
+5. Choose **Movies**, enter a title, and select **Search movies**. Each match displays title, release date, rating, and synopsis. The last submitted query is restored when you return. Current results are requested from TMDB each time.
 
-```sh
-npm ci
-npm run dev
-```
+For a local build check use `npm run build` followed by `npm run preview`. Both local servers provide the search endpoint. A static-only host requires a separate server for that endpoint.
 
-Open the local address printed by Vite. To check a production build, run `npm run build` and then `npm run preview`.
+## Development notes
 
-## Try the watchlist
-
-1. Add two titles with the button or **Enter**. Each appears in **My titles**, and the field clears for the next entry. A spaces-only submission displays a prompt.
-2. Choose **Edit** on one row. **Save** or **Enter** commits the new title. **Cancel** or **Escape** discards the draft.
-3. Select **To watch** on a row to mark it **Watched**. Use the three filters to switch views. Select **Watched** on the row to move it back.
-4. Choose **Delete**, then **Undo deletion** to restore the most recently removed entry in its original list position.
-5. Visit Movies, Cart, or About. Their active navigation links and return links lead back to the list. Refresh in the same tab to verify that the list survives. The app uses session storage for titles and watched status. If storage is blocked, the list works in memory while the app is open.
-
-## Source map
-
-| File | Responsibility |
-| --- | --- |
-| `src/App.jsx` | Holds the list above the routes and saves changes in the browser tab. |
-| `src/pages/StreamList.jsx` | Adds, renames, toggles, deletes, restores, filters, and counts entries. |
-| `src/components/TitleForm.jsx` | Trims and validates input, submits it, clears the field, and returns keyboard focus. |
-| `src/components/WatchlistItem.jsx` | Renders the row controls and manages the unsaved edit draft. |
-| `src/components/Navigation.jsx` | Provides active links to the four routes. |
-| `src/components/MaterialIcon.jsx` | Pairs locally installed Google Material Icons with visible action labels. |
-
-The Movies, Cart, and About destinations remain available for later course milestones. Source control excludes generated dependencies and build output.
+- `server/movieSearch.js` handles requests to `/api/movies`, calls TMDB's v3 movie search, and returns movie fields to React. The bearer token stays on the server. Restart Vite after changing the token.
+- `src/pages/Movies.jsx` handles the form, results, and loading, empty, and error states. `src/App.jsx` registers the route and saves activity.
+- `src/activity.js` updates titles, watched status, filter, undo information, and last submitted search. Committed actions and their timestamps are saved together with the resulting state in localStorage under `eztechmovie.activity.v1`. Existing Week 2 titles can migrate from sessionStorage when opened in the same tab and origin. Unsaved form edits are temporary.
+- To verify persistence, add a title, edit it, mark it watched, and close the browser. Reopen the same local URL and check the title and status. Delete it, refresh, and choose **Undo deletion**.
+- Generated dependencies, build artifacts, and local credentials are excluded from Git.
 
 ## Visual credits
 

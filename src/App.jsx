@@ -1,23 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router';
 import Navigation from './components/Navigation';
 import StreamList from './pages/StreamList';
-import { About, Cart, Movies } from './pages/ReservedPages';
+import { About, Cart } from './pages/ReservedPages';
 
-const storageKey = 'eztechmovie.watchlist.v1';
-
-function readWatchlist() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey));
-    if (Array.isArray(saved)) {
-      return saved.filter((item) => item && typeof item.id === 'string'
-        && typeof item.title === 'string' && item.title.trim() && typeof item.watched === 'boolean');
-    }
-  } catch {
-    // The list still works in memory when browser storage is unavailable.
-  }
-  return [];
-}
+import Movies from './pages/Movies';
+import { applyEvent, readActivity, storageKey } from './activity';
 
 function Layout() {
   return (
@@ -36,23 +24,34 @@ function Layout() {
 }
 
 export default function App() {
-  const [titles, setTitles] = useState(readWatchlist);
+  const [state, dispatch] = useReducer((current, action) =>
+    action.type === 'reload' ? readActivity() : applyEvent(current, action), null, readActivity);
+  function record(type, details = {}) {
+    dispatch({ type, ...details, at: new Date().toISOString() });
+  }
+  useEffect(() => {
+    function sync(event) {
+      if (event.key === storageKey && event.storageArea === localStorage) dispatch({ type: 'reload' });
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
   const [canSave, setCanSave] = useState(true);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify(titles));
+      localStorage.setItem(storageKey, JSON.stringify(state));
       setCanSave(true);
     } catch {
       setCanSave(false);
     }
-  }, [titles]);
+  }, [state]);
 
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<StreamList titles={titles} setTitles={setTitles} canSave={canSave} />} />
-        <Route path="movies" element={<Movies />} />
+        <Route index element={<StreamList state={state} record={record} canSave={canSave} />} />
+        <Route path="movies" element={<Movies query={state.query} record={record} canSave={canSave} />} />
         <Route path="cart" element={<Cart />} />
         <Route path="about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -7,9 +7,8 @@ import cinemaPhoto from '../assets/cinema.jpg';
 
 const filters = ['All', 'To watch', 'Watched'];
 
-export default function StreamList({ titles, setTitles, canSave }) {
-  const [filter, setFilter] = useState('All');
-  const [lastRemoved, setLastRemoved] = useState(null);
+export default function StreamList({ state, record, canSave }) {
+  const { titles, filter, lastRemoved } = state;
   const [announcement, setAnnouncement] = useState('');
   const undoButton = useRef(null);
   const listHeading = useRef(null);
@@ -19,33 +18,29 @@ export default function StreamList({ titles, setTitles, canSave }) {
 
   function addTitle(title) {
     const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
-    setTitles((current) => [...current, { id, title, watched: false }]);
-    if (filter === 'Watched') setFilter('All');
+    record('add', { id, value: title });
   }
 
   function renameTitle(id, title) {
-    setTitles((current) => current.map((item) => item.id === id ? { ...item, title } : item));
+    record('rename', { id, value: title });
     setAnnouncement(`Saved “${title}”.`);
   }
 
   function toggleWatched(item) {
-    setTitles((current) => current.map((entry) => entry.id === item.id ? { ...entry, watched: !entry.watched } : entry));
+    record('toggle', { id: item.id });
     setAnnouncement(`“${item.title}” marked as ${item.watched ? 'to watch' : 'watched'}.`);
     if (filter !== 'All') listHeading.current.focus();
   }
 
   function deleteTitle(item) {
-    setLastRemoved({ item, index: titles.findIndex((entry) => entry.id === item.id) });
-    setTitles((current) => current.filter((entry) => entry.id !== item.id));
+    record('delete', { id: item.id });
     setAnnouncement(`Deleted “${item.title}”.`);
     requestAnimationFrame(() => undoButton.current?.focus({ preventScroll: true }));
   }
 
   function undoDelete() {
-    const { item, index } = lastRemoved;
-    setTitles((current) => [...current.slice(0, index), item, ...current.slice(index)]);
-    setLastRemoved(null);
-    setFilter('All');
+    const { item } = lastRemoved;
+    record('undo');
     setAnnouncement(`Restored “${item.title}”.`);
     listHeading.current.focus();
   }
@@ -74,7 +69,7 @@ export default function StreamList({ titles, setTitles, canSave }) {
           <h2 id="list-heading" ref={listHeading} tabIndex="-1">My titles</h2>
           <div className="list-filters" role="group" aria-label="Filter titles">
             {filters.map((name) => (
-              <button key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>
+              <button key={name} aria-pressed={filter === name} onClick={() => record('filter', { value: name })}>
                 {name} <span>{counts[name]}</span>
               </button>
             ))}
@@ -94,7 +89,7 @@ export default function StreamList({ titles, setTitles, canSave }) {
           </p>
         )}
         <div className="list-foot">
-          <p className="storage-note">{canSave ? 'Saved in this browser tab.' : 'Browser storage is unavailable. Refreshing will clear this list.'}</p>
+          <p className="storage-note">{canSave ? 'Saved in this browser across sessions.' : 'Browser storage is unavailable. Refreshing will clear this list.'}</p>
           {lastRemoved && <button className="action undo-action" ref={undoButton} onClick={undoDelete}>
             <MaterialIcon>undo</MaterialIcon> Undo deletion
           </button>}

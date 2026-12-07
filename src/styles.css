@@ -165,3 +165,12 @@ main:focus { outline: none; }
 @media (max-width: 360px) {
   .nav-link svg { display: none; }
 }
+
+.movies-page { padding-block: 32px 52px; }
+.movies-page h1 { font: 600 clamp(2.5rem, 6vw, 4rem)/1.1 var(--display); margin: 0 0 28px; }
+.movies-page form { max-width: 680px; }
+.movie-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; list-style: none; padding: 0; }
+.movie-results li { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 20px; }
+.movie-results h2 { font-family: var(--display); margin: 0; }
+.movie-results p { line-height: 1.55; }
+.movie-meta, .movie-credit { font-size: .9rem; }

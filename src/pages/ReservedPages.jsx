@@ -11,6 +11,5 @@ function ReservedPage({ name }) {
   );
 }
 
-export function Movies() { return <ReservedPage name="Movies" />; }
 export function Cart() { return <ReservedPage name="Cart" />; }
 export function About() { return <ReservedPage name="About" />; }
