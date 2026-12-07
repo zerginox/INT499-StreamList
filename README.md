@@ -1,25 +1,39 @@
-# StreamList · Week 3, Assignment 1
+# StreamList · Week 3, Assignment 2
 
-StreamList combines a persistent watchlist with a TMDB movie search at `#/movies`.
+This increment adds Subscriptions at `#/subscriptions` and Cart at `#/cart` to the Week 3 watchlist and movie-search application. The cart runs locally without an API token.
 
-## Run on Windows
+## Run in Windows PowerShell
 
-1. Download this branch with **Code → Download ZIP** and extract it. In VS Code open the folder containing `package.json`.
-2. With Node.js 24 LTS installed, open **Terminal → New Terminal** and run `npm ci`.
-3. Create `.env.local` beside `package.json` (use `.env.example` as the template). Set `TMDB_READ_TOKEN` to your **API Read Access Token** from [TMDB API settings](https://www.themoviedb.org/settings/api). Save the file.
-4. Run `npm run dev` and open the address Vite prints. Use the same address on later visits to access the same browser storage.
-5. Choose **Movies**, enter a title, and select **Search movies**. Each match displays title, release date, rating, and synopsis. The last submitted query is restored when you return. Current results are requested from TMDB each time.
+1. Download the **week-3-cart** branch with **Code → Download ZIP**. Extract it into a new folder for Assignment 2.
+2. Open the extracted folder containing `package.json` in VS Code. With Node.js 24 installed, open a terminal and run `npm.cmd ci`.
+3. Run `npm.cmd run dev`. Open the **Local** URL printed by Vite. Keep that terminal open during the demonstration. To stop, focus the terminal and press Ctrl+C.
+4. Open **Subscriptions**, add a plan and accessories, and use **Cart** to inspect quantities and totals. Use the same browser profile and local URL when testing persistence.
+5. To also run the earlier Movies feature, copy your existing Assignment 1 `.env.local` into this local project folder. Restart Vite after copying it. Private local configuration and generated dependencies are excluded from Git.
 
-For a local build check use `npm run build` followed by `npm run preview`. Both local servers provide the search endpoint. A static-only host requires a separate server for that endpoint.
+## Cart behavior
 
-## Development notes
+- `src/data.js` is the supplied course catalog: four subscription products and four EZ Tech accessories. Prices come from the catalog. Each add starts with one unit. The supplied amount is used as the maximum accessory quantity.
+- The cart holds one subscription overall. Selecting the same or a different plan shows a warning and keeps the current plan in place. Remove the current plan to select a replacement.
+- Each accessory can be added repeatedly, increased, decreased, or removed. The navigation badge counts individual units. The cart shows each unit price, line total, and combined total in USD.
+- `src/cart.js` handles cart rules, validates saved lines, and totals prices in integer cents. `src/useCart.js` persists item IDs and quantities under `eztechmovie.cart.v1`. It synchronizes open tabs and supports in-memory shopping when browser storage is unavailable.
+- `src/pages/Subscriptions.jsx` and `src/pages/Cart.jsx` implement the catalog and order summary. Product images come from the course data; category icons remain available when a remote image fails.
+- This classroom milestone supports selecting and reviewing items. Charges, renewals and provider activation belong to later work.
+- Run `npm.cmd run build` to generate a production build. Run `npm.cmd run preview` to serve that build locally.
 
-- `server/movieSearch.js` handles requests to `/api/movies`, calls TMDB's v3 movie search, and returns movie fields to React. The bearer token stays on the server. Restart Vite after changing the token.
-- `src/pages/Movies.jsx` handles the form, results, and loading, empty, and error states. `src/App.jsx` registers the route and saves activity.
-- `src/activity.js` updates titles, watched status, filter, undo information, and last submitted search. Committed actions and their timestamps are saved together with the resulting state in localStorage under `eztechmovie.activity.v1`. Existing Week 2 titles can migrate from sessionStorage when opened in the same tab and origin. Unsaved form edits are temporary.
-- To verify persistence, add a title, edit it, mark it watched, and close the browser. Reopen the same local URL and check the title and status. Delete it, refresh, and choose **Undo deletion**.
-- Generated dependencies, build artifacts, and local credentials are excluded from Git.
+## Reproduce the acceptance check
+
+| Action | Expected cart count | Expected total |
+| --- | ---: | ---: |
+| Add Basic Subscription | 1 | $4.99 |
+| Try Gold Subscription | 1, warning displayed | $4.99 |
+| Add EZ Tech T-Shirt twice and EZ Tech Case once | 4 | $77.96 |
+| Increase the shirt quantity to three | 5 | $103.95 |
+| Decrease the shirt quantity to two | 4 | $77.96 |
+| Remove the case | 3 | $56.97 |
+| Reload or reopen the same address | 3 | $56.97 |
+| Replace Basic with Gold by removing Basic first | 3 | $61.97 |
 
 ## Visual credits
+
 
 The cinema photograph is [Red cinema chair by Felix Mooneeram](https://unsplash.com/photos/red-cinema-chair-evlkOfkQ5rE), used under the [Unsplash License](https://unsplash.com/license). Navigation icons are from [Lucide](https://lucide.dev/license). Watchlist controls use the Google Material Icons font installed through Fontsource. DM Sans and Playfair Display are self-hosted through Fontsource and distributed under their included SIL Open Font Licenses.
