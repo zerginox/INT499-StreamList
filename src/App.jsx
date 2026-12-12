@@ -8,7 +8,7 @@ import Movies from './pages/Movies';
 import Subscriptions from './pages/Subscriptions';
 import Cart from './pages/Cart';
 import useCart from './useCart';
-import { applyEvent, readActivity, storageKey } from './activity';
+import { applyEvent, readActivity, readSyncedActivity, storageKey } from './activity';
 
 function Layout({ cartCount }) {
   return (
@@ -26,16 +26,26 @@ function Layout({ cartCount }) {
   );
 }
 
+function activityReducer(current, action) {
+  // A change from another tab is already stored. Never write it back.
+  if (action.type === 'reload') return { state: action.state, shouldSave: false };
+  const state = applyEvent(current.state, action);
+  return state === current.state ? current : { state, shouldSave: true };
+}
+
 export default function App() {
   const cart = useCart();
-  const [state, dispatch] = useReducer((current, action) =>
-    action.type === 'reload' ? readActivity() : applyEvent(current, action), null, readActivity);
+  const [{ state, shouldSave }, dispatch] = useReducer(activityReducer, null,
+    () => ({ state: readActivity(), shouldSave: true }));
   function record(type, details = {}) {
     dispatch({ type, ...details, at: new Date().toISOString() });
   }
   useEffect(() => {
     function sync(event) {
-      if (event.key === storageKey && event.storageArea === localStorage) dispatch({ type: 'reload' });
+      // localStorage.clear() reports a null key. Read the latest value in either case.
+      if (event.key !== storageKey && event.key !== null) return;
+      if (event.storageArea !== localStorage) return;
+      dispatch({ type: 'reload', state: readSyncedActivity(event) });
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
@@ -43,13 +53,14 @@ export default function App() {
   const [canSave, setCanSave] = useState(true);
 
   useEffect(() => {
+    if (!shouldSave) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
       setCanSave(true);
     } catch {
       setCanSave(false);
     }
-  }, [state]);
+  }, [state, shouldSave]);
 
   return (
     <Routes>

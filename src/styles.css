@@ -105,13 +105,14 @@ main:focus { outline: none; }
 .state-action { border: 1px solid #d0c5b7; margin-right: 4px; }
 .state-action[aria-pressed='true'] { color: #28573b; background: #e7efe4; border-color: #b4c8b2; }
 .delete-action, .undo-action { color: var(--wine); }
-.edit-form { width: 100%; }
+.edit-form { width: 100%; min-width: 0; }
 .edit-label { display: block; font-size: .83rem; font-weight: 700; margin-bottom: 6px; }
 .edit-controls { gap: 6px; flex-wrap: wrap; }
 .edit-controls input { flex: 1 1 140px; min-width: 0; height: 42px; padding: 0 11px; color: var(--ink);
   border: 1px solid #94837d; border-radius: 5px; background: white; }
 .primary-action, .primary-action:hover { background: var(--wine); color: #fffaf4; }
-.edit-error { color: #972a2a; font-size: .85rem; margin: 7px 0 0; }
+.primary-action:disabled { background: #dfd8d0; color: #5f5652; cursor: not-allowed; }
+.edit-error { color: #972a2a; font-size: .85rem; margin: 7px 0 0; overflow-wrap: anywhere; }
 .empty-list { display: flex; align-items: center; gap: 10px; padding: 25px 18px; color: #655b55; }
 .empty-list .material-icon { color: var(--wine); }
 .list-foot { min-height: 41px; align-items: center; }

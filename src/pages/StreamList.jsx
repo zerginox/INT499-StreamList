@@ -9,6 +9,7 @@ const filters = ['All', 'To watch', 'Watched'];
 
 export default function StreamList({ state, record, canSave }) {
   const { titles, filter, lastRemoved } = state;
+  const latest = state.events.at(-1);
   const [announcement, setAnnouncement] = useState('');
   const undoButton = useRef(null);
   const listHeading = useRef(null);
@@ -19,6 +20,7 @@ export default function StreamList({ state, record, canSave }) {
   function addTitle(title) {
     const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
     record('add', { id, value: title });
+    return id;
   }
 
   function renameTitle(id, title) {
@@ -62,7 +64,7 @@ export default function StreamList({ state, record, canSave }) {
           <Ticket aria-hidden="true" size={29} strokeWidth={1.5} />
           <h2 id="entry-heading">Add a title</h2>
         </div>
-        <TitleForm onTitleSubmit={addTitle} />
+        <TitleForm onTitleSubmit={addTitle} latestAddId={latest?.type === 'add' ? latest.id : null} />
       </section>
       <section className="watchlist-panel" aria-labelledby="list-heading">
         <div className="list-bar">

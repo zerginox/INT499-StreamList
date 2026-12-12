@@ -5,7 +5,11 @@ export default function Movies({ query, record, canSave }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ movies: [], message: '' });
   useEffect(() => {
-    if (!query) return;
+    if (!query) {
+      setDraft('');
+      setResult({ movies: [], message: '' });
+      return;
+    }
     const controller = new AbortController();
     setResult({ movies: [], message: 'Searching TMDB…' });
     async function search() {

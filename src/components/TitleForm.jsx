@@ -1,32 +1,34 @@
 import { useRef, useState } from 'react';
 import MaterialIcon from './MaterialIcon';
 
-export default function TitleForm({ onTitleSubmit }) {
+export default function TitleForm({ onTitleSubmit, latestAddId }) {
   const [title, setTitle] = useState('');
-  const [message, setMessage] = useState('');
+  const [added, setAdded] = useState(null);
   const [invalid, setInvalid] = useState(false);
   const inputRef = useRef(null);
+  const showConfirmation = added && added.id === latestAddId;
+  const message = invalid ? 'Enter a movie or series title first.'
+    : showConfirmation ? `Added “${added.title}” to your list.` : '';
 
   function handleSubmit(event) {
     event.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) {
       setInvalid(true);
-      setMessage('Enter a movie or series title first.');
       inputRef.current.focus();
       return;
     }
-    onTitleSubmit(cleanTitle);
+    const id = onTitleSubmit(cleanTitle);
+    setAdded({ id, title: cleanTitle });
     setTitle('');
     setInvalid(false);
-    setMessage(`Added “${cleanTitle}” to your list.`);
     inputRef.current.focus();
   }
 
   function handleChange(event) {
     setTitle(event.target.value);
     setInvalid(false);
-    setMessage('');
+    setAdded(null);
   }
 
   return (

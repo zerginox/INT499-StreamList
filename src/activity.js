@@ -1,9 +1,10 @@
 export const storageKey = 'eztechmovie.activity.v1';
+const legacyKey = 'eztechmovie.watchlist.v1';
 const empty = { titles: [], filter: 'All', lastRemoved: null, query: '', events: [] };
 const validTitle = (item) => item && typeof item.id === 'string' && typeof item.title === 'string'
   && item.title.trim() && typeof item.watched === 'boolean';
 
-export function readActivity() {
+export function readActivity({ includeLegacy = true } = {}) {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && Array.isArray(saved.titles)) {
@@ -14,10 +15,20 @@ export function readActivity() {
         query: typeof saved.query === 'string' ? saved.query : '',
         events: Array.isArray(saved.events) ? saved.events : [] };
     }
-    const legacy = JSON.parse(sessionStorage.getItem('eztechmovie.watchlist.v1'));
+    if (!includeLegacy) return empty;
+    const legacy = JSON.parse(sessionStorage.getItem(legacyKey));
     if (Array.isArray(legacy)) return { ...empty, titles: legacy.filter(validTitle) };
   } catch { /* Blocked or invalid storage still allows an in-memory list. */ }
   return empty;
+}
+
+export function readSyncedActivity(event) {
+  // A deliberate removal must also survive a refresh in a tab with a Week 2 copy.
+  if (event.newValue === null) {
+    try { sessionStorage.removeItem(legacyKey); }
+    catch { /* This tab may block session storage. */ }
+  }
+  return readActivity({ includeLegacy: false });
 }
 
 export function applyEvent(state, event) {

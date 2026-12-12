@@ -1,14 +1,42 @@
-# StreamList · Week 3, Assignment 2
+# StreamList · Week 4, Assignment 1
 
-This increment adds Subscriptions at `#/subscriptions` and Cart at `#/cart` to the Week 3 watchlist and movie-search application. The cart runs locally without an API token.
+This branch tests the React watchlist, movie search and cart from [Week 3](https://github.com/zerginox/INT499-StreamList/tree/week-3-cart). It fixes three ways an earlier watchlist action could conflict with what a viewer sees or saves.
 
-## Run in Windows PowerShell
+## Run the project on Windows
 
-1. Download the **week-3-cart** branch with **Code → Download ZIP**. Extract it into a new folder for Assignment 2.
-2. Open the extracted folder containing `package.json` in VS Code. With Node.js 24 installed, open a terminal and run `npm.cmd ci`.
-3. Run `npm.cmd run dev`. Open the **Local** URL printed by Vite. Keep that terminal open during the demonstration. To stop, focus the terminal and press Ctrl+C.
-4. Open **Subscriptions**, add a plan and accessories, and use **Cart** to inspect quantities and totals. Use the same browser profile and local URL when testing persistence.
-5. To also run the earlier Movies feature, copy your existing Assignment 1 `.env.local` into this local project folder. Restart Vite after copying it. Private local configuration and generated dependencies are excluded from Git.
+Download **Code → Download ZIP** from **week-4-ai-testing**. Extract the archive and open the folder containing `package.json` in VS Code. Use Node.js 24 and Chrome or Edge. In **Terminal → New Terminal**, run these PowerShell commands one at a time.
+
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run build
+npm.cmd run dev
+```
+
+Open the Local URL printed by Vite. Keep that terminal open while using StreamList. Press Ctrl+C to stop. On macOS or Linux use `npm` in place of `npm.cmd`. If the browser is installed in a custom location, set `CHROME_PATH` to its executable for the tests. Without an installed browser, run `npx.cmd playwright-core install chromium` once after installing the dependencies.
+
+The tests start and stop their own Vite server and use isolated browser contexts. They do not use your normal profile. The movie test supplies a local response for `/api/movies`. Only live searches require a TMDB read token in a private `.env.local` file. Keep that file, `node_modules` and `dist` out of Git.
+
+## AI review and test results
+
+OpenAI Codex reviewed the React components and proposed edge cases. The same [ten browser tests](tests/streamlist.test.js) ran under Node.js 24 with Playwright and Chromium before and after the changes. The [first Week 4 commit](https://github.com/zerginox/INT499-StreamList/tree/b4c238cd3ab99141724a51becfaed226a10cb84c) contains the tests with the original application code. Download that revision separately to reproduce the three failures.
+
+| Run | Passed | Failed |
+| --- | ---: | ---: |
+| Original application with the new tests | 7 | 3 |
+| Revised application, same tests | 10 | 0 |
+
+### What changed
+
+1. **Outdated confirmation.** Add Dune and delete it. The empty watchlist used to retain the green “Added” message. [StreamList](src/pages/StreamList.jsx) supplies the most recent add ID. [TitleForm](src/components/TitleForm.jsx) shows the confirmation only while that event matches the local submission. Undo restores the row without repeating the message.
+2. **Conflicting edits.** Open the same local address in two tabs of the same browser profile. Start editing Dune in tab A and type Dune (1984) without saving. In tab B change Dune to Dune (2021) and save. Previously A could overwrite B after receiving the change. [WatchlistItem](src/components/WatchlistItem.jsx) now compares the current title to the title when editing began. A keeps the draft, names the saved version in an alert and disables Save. Cancel shows the saved version. An edit on a different row remains usable.
+3. **Cleared storage.** Clearing local storage for this origin reports a null key. [App](src/App.jsx) previously ignored that event, so a later edit could bring back cleared titles. It now accepts the event and applies the latest state without writing the old list back. [Activity storage](src/activity.js) prevents an old session copy from restoring cleared data. [Movies](src/pages/Movies.jsx) clears old results when the saved query disappears. The automated test clears data only in a disposable browser context.
+
+### Decisions and limits
+
+The review also considered replacing the open draft automatically and hiding the success message on a timer. Automatic replacement discards unsaved typing. A timer can still display incorrect feedback after a quick deletion. The implemented checks respond to the actual state change instead.
+
+The seven other checks cover edits to different rows, blank input and Escape, a saved watch filter, invalid stored data, unavailable storage, the one-plan cart rule and $56.97 total after reload, and a movie result with no votes. The production build also completed. These tests cover an edit already received by another tab. Truly simultaneous writes would need stronger coordination. A live TMDB response and real payments are outside this test run.
 
 ## Cart behavior
 
@@ -20,7 +48,7 @@ This increment adds Subscriptions at `#/subscriptions` and Cart at `#/cart` to t
 - This classroom milestone supports selecting and reviewing items. Charges, renewals and provider activation belong to later work.
 - Run `npm.cmd run build` to generate a production build. Run `npm.cmd run preview` to serve that build locally.
 
-## Reproduce the acceptance check
+## Cart acceptance check
 
 | Action | Expected cart count | Expected total |
 | --- | ---: | ---: |

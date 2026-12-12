@@ -2,25 +2,31 @@ import { useRef, useState } from 'react';
 import MaterialIcon from './MaterialIcon';
 
 export default function WatchlistItem({ item, onRename, onToggle, onDelete }) {
-  const [editing, setEditing] = useState(false);
+  const [originalTitle, setOriginalTitle] = useState(null);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const editButton = useRef(null);
   const editInput = useRef(null);
+  const editing = originalTitle !== null;
+  const conflict = editing && item.title !== originalTitle;
+  const warning = conflict
+    ? `Another tab saved “${item.title}”. Your draft is still here. Cancel to see the saved title.`
+    : error;
 
   function startEditing() {
     setDraft(item.title);
     setError('');
-    setEditing(true);
+    setOriginalTitle(item.title);
   }
 
   function finishEditing() {
-    setEditing(false);
+    setOriginalTitle(null);
     requestAnimationFrame(() => editButton.current?.focus());
   }
 
   function save(event) {
     event.preventDefault();
+    if (conflict) return;
     const title = draft.trim();
     if (!title) {
       setError('Enter a title before saving.');
@@ -40,11 +46,11 @@ export default function WatchlistItem({ item, onRename, onToggle, onDelete }) {
           <div className="edit-controls">
             <input id={`edit-${item.id}`} autoFocus ref={editInput} autoComplete="off"
               value={draft} onChange={(event) => { setDraft(event.target.value); setError(''); }}
-              aria-invalid={Boolean(error)} aria-describedby={error ? `error-${item.id}` : undefined} />
-            <button className="action primary-action" type="submit"><MaterialIcon>check</MaterialIcon> Save</button>
+              aria-invalid={Boolean(warning)} aria-describedby={warning ? `error-${item.id}` : undefined} />
+            <button className="action primary-action" type="submit" disabled={conflict}><MaterialIcon>check</MaterialIcon> Save</button>
             <button className="action" type="button" onClick={finishEditing}>Cancel</button>
           </div>
-          {error && <p className="edit-error" id={`error-${item.id}`} role="alert">{error}</p>}
+          {warning && <p className="edit-error" id={`error-${item.id}`} role="alert">{warning}</p>}
         </form>
       </li>
     );
