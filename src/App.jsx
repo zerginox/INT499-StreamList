@@ -1,3 +1,4 @@
+import Cards from './pages/Cards';
 import { useEffect, useReducer, useState } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router';
 import Navigation from './components/Navigation';
@@ -10,14 +11,14 @@ import Cart from './pages/Cart';
 import useCart from './useCart';
 import { applyEvent, readActivity, readSyncedActivity, storageKey } from './activity';
 
-function Layout({ cartCount }) {
+function Layout({ cartCount, logout }) {
   return (
     <div className="site">
       <a className="skip-link" href="#main" onClick={(event) => {
         event.preventDefault();
         document.getElementById('main').focus();
       }}>Skip to content</a>
-      <Navigation cartCount={cartCount} />
+      <Navigation logout={logout} cartCount={cartCount} />
       <main id="main" tabIndex="-1"><Outlet /></main>
       <footer className="site-footer">
         <div className="wrap footer-inner"><span className="studio">EZTechMovie</span><span>StreamList</span></div>
@@ -33,7 +34,7 @@ function activityReducer(current, action) {
   return state === current.state ? current : { state, shouldSave: true };
 }
 
-export default function App() {
+export default function App({user, logout}) {
   const cart = useCart();
   const [{ state, shouldSave }, dispatch] = useReducer(activityReducer, null,
     () => ({ state: readActivity(), shouldSave: true }));
@@ -64,11 +65,12 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<Layout cartCount={cart.count} />}>
+      <Route element={<Layout logout={logout} cartCount={cart.count} />}>
         <Route index element={<StreamList state={state} record={record} canSave={canSave} />} />
         <Route path="movies" element={<Movies query={state.query} record={record} canSave={canSave} />} />
         <Route path="subscriptions" element={<Subscriptions cart={cart} />} />
         <Route path="cart" element={<Cart cart={cart} />} />
+        <Route path="cards" element={<Cards user={user} cart={cart} />} />
         <Route path="about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -8,7 +8,8 @@ export const products = list.map(item => ({
 const byId = new Map(products.map(item => [item.id, item]));
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export const money = cents => currency.format(cents / 100);
-export const cartKey = 'eztechmovie.cart.v1';
+export let cartKey = 'eztechmovie.cart.v1';
+export function scopeCart(user) { cartKey = 'eztechmovie.cart.v1.' + user; }
 
 export function restoreCart(raw) {
   if (!raw) return [];

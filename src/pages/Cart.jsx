@@ -36,6 +36,7 @@ export default function Cart({ cart }) {
       <aside className="cart-summary" aria-label="Order summary"><h2>Order summary</h2>
         <div><span>Items</span><strong>{cart.count}</strong></div>
         <div className="cart-total"><span>Total</span><strong>{money(cart.total)}</strong></div>
+        {cart.count > 0 && <Link className="checkout-action" to="/cards">Checkout</Link>}
       </aside>
     </div>
     <p className="shop-hint" role="status">{notice}</p>

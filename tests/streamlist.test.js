@@ -2,8 +2,9 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
-import { storageKey } from '../src/activity.js';
+import { scopeActivity, storageKey } from '../src/activity.js';
 
+scopeActivity('fixture');
 let server, browser, origin;
 before(async () => {
   server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
@@ -29,6 +30,7 @@ async function openApp(t, options = {}) {
   // Isolate each case and avoid real TMDB / product requests.
   await context.route('**/*', route => route.request().url().startsWith(origin)
     ? route.continue() : route.abort());
+  await context.route('**/api/session', route => route.fulfill({json:{user:'fixture',until:Date.now()+3600000}}));
   const errors = [];
   context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
   t.after(() => assert.deepEqual(errors, []));

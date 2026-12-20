@@ -1,4 +1,5 @@
-export const storageKey = 'eztechmovie.activity.v1';
+export let storageKey = 'eztechmovie.activity.v1';
+export function scopeActivity(user) { storageKey = 'eztechmovie.activity.v1.' + user; }
 const legacyKey = 'eztechmovie.watchlist.v1';
 const empty = { titles: [], filter: 'All', lastRemoved: null, query: '', events: [] };
 const validTitle = (item) => item && typeof item.id === 'string' && typeof item.title === 'string'
@@ -15,7 +16,7 @@ export function readActivity({ includeLegacy = true } = {}) {
         query: typeof saved.query === 'string' ? saved.query : '',
         events: Array.isArray(saved.events) ? saved.events : [] };
     }
-    if (!includeLegacy) return empty;
+    if (!includeLegacy || storageKey.endsWith(".v1") === false) return empty;
     const legacy = JSON.parse(sessionStorage.getItem(legacyKey));
     if (Array.isArray(legacy)) return { ...empty, titles: legacy.filter(validTitle) };
   } catch { /* Blocked or invalid storage still allows an in-memory list. */ }

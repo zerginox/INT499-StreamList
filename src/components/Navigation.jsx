@@ -9,7 +9,7 @@ const links = [
   { to: '/about', label: 'About', Icon: Info },
 ];
 
-export default function Navigation({ cartCount }) {
+export default function Navigation({ cartCount, logout }) {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
@@ -24,6 +24,7 @@ export default function Navigation({ cartCount }) {
               {to === '/cart' && <span className="cart-badge" aria-label={cartCount + ' items'}>{cartCount}</span>}
             </NavLink>
           ))}
+          <button className="nav-link exit" onClick={logout}>Sign out</button>
         </nav>
       </div>
     </header>

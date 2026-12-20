@@ -249,3 +249,14 @@ main:focus { outline: none; }
   .product-grid { grid-template-columns: 1fr; }
   .cart-badge { font-size: .7rem; }
 }
+.signin {display:grid;place-items:center;min-height:100svh;background:linear-gradient(90deg,#211e20fa,#211e2066),url('./assets/cinema.jpg') center/cover;color:#fff9ef}
+.signin section {width:min(90%,470px);padding:40px;background:#211e20eb;border-radius:10px}
+.signin h1,.payment h1 {font:650 clamp(36px,5vw,58px) var(--display);margin:15px 0}
+.signin span {color:var(--peach)}
+.checkout-action {display:inline-block;background:var(--wine);color:white;padding:12px 20px;border:0;border-radius:6px;cursor:pointer;text-decoration:none;margin-top:15px}
+.exit {background:transparent;border:0;cursor:pointer}
+.payment form {background:var(--paper);padding:24px;border-radius:10px}
+.payment input {display:block;width:100%;padding:12px;margin:6px 0 15px;border:1px solid #938981;border-radius:5px}
+.payment section {border-top:1px solid var(--line);padding-bottom:12px}
+@media(max-width:1050px){.header-inner{flex-wrap:wrap;gap:6px;padding-top:10px}nav{flex-wrap:wrap;height:auto;min-height:54px}.nav-link{min-height:46px;padding:5px}.nav-link.current::after{bottom:0}}
+.cart-summary .remove-item {color:var(--peach)} .cart-summary .checkout-action {background:var(--peach);color:var(--ink);font-weight:700}
